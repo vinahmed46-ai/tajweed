@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>تجووید جزء عم</title>
+    <meta name="theme-color" content="#065f46">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="تجووید جزء عم">
+    <meta name="description" content="وێب ئەپێ فێربوونا تەجوید و خوەندنا هەمی سورەتێن جوزئێ عەممە ب کوردی بادینی">
+
+    <!-- Inline PWA Manifest Link (populated via JS Blob for single-file portability) -->
+    <link rel="manifest" id="pwa-manifest-link">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Amiri (Quranic Arabic) & Vazirmatn (Kurdish Badini UI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        quran: ['Amiri', 'serif'],
+                        ui: ['Vazirmatn', 'Noto Sans Arabic', 'sans-serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            850: '#064e3b',
+                            950: '#022c22',
+                        },
+                        cream: '#faf8f3',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Vazirmatn', 'Noto Sans Arabic', sans-serif;
+            background-color: #faf8f3;
+            background-image: radial-gradient(#d1fae5 1px, transparent 1px);
+            background-size: 24px 24px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .quran-text {
+            font-family: 'Amiri', serif;
+            line-height: 2.35;
+        }
+
+        /* Tajweed Color Coding Classes */
+        .tj-madd {
+            color: #dc2626;
+            font-weight: 700;
+        }
+        .tj-ghunnah {
+            color: #059669;
+            font-weight: 700;
+        }
+        .tj-qalqalah {
+            color: #2563eb;
+            font-weight: 700;
+        }
+        .tj-tanween {
+            color: #d97706;
+            font-weight: 700;
+        }
+
+        /* Smooth View Transitions */
+        .view-fade {
+            animation: fadeIn 0.28s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Recording Pulse Animation */
+        @keyframes rec-pulse {
+            0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+        }
+        .recording-active {
+            animation: rec-pulse 1.5s infinite;
+            background-color: #dc2626 !important;
+            border-color: #b91c1c !important;
+            color: #ffffff !important;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Sticky App Header -->
+    <header class="bg-gradient-to-l from-emerald-900 via-emerald-800 to-teal-900 text-white shadow-md border-b-2 border-amber-400 sticky top-0 z-40">
+        <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <button onclick="showView('home')" class="flex items-center gap-2.5 text-right cursor-pointer group">
+                <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/50 flex items-center justify-center text-xl shadow-inner group-hover:scale-105 transition-transform">
+                    📖
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold text-amber-300 leading-tight">تجووید جزء عم</h1>
+                    <p class="text-[11px] text-emerald-100 leading-tight">هەمی ٣٧ سورەت • ب کوردی بادینی</p>
+                </div>
+            </button>
+
+            <div class="flex items-center gap-2">
+                <!-- PWA Install Button -->
+                <button
+                    id="install-pwa-btn"
+                    onclick="triggerPWAInstall()"
+                    class="hidden items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold text-xs px-3 py-2 rounded-xl shadow-sm transition-all cursor-pointer active:scale-95"
+                >
+                    <span>📲</span>
+                    <span>دابەزاندن لسەر موبایلێ</span>
+                </button>
+                <button
+                    onclick="showView('surahs')"
+                    class="bg-emerald-950/60 hover:bg-emerald-950 border border-emerald-600/60 text-emerald-100 text-xs font-semibold px-3 py-2 rounded-xl transition-all cursor-pointer"
+                >
+                    سورەتەکان
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dynamic Content -->
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-6 pb-10">
+
+        <!-- 1. WELCOME / HOME VIEW (دەستپێک) -->
+        <section id="view-home" class="view-fade space-y-6">
+            <!-- Hero Card -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-emerald-100 text-center space-y-4 relative overflow-hidden">
+                <div class="absolute -top-6 -left-6 w-28 h-28 bg-emerald-100/60 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="absolute -bottom-6 -right-6 w-28 h-28 bg-amber-100/60 rounded-full blur-2xl pointer-events-none"></div>
+
+                <div class="relative z-10 space-y-3">
+                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-700 to-teal-800 text-3xl shadow-md border border-amber-300/60 mx-auto">
+                        🕌
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-emerald-900 font-quran tracking-wide">تجووید جزء عم</h2>
+                    <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+                        <button
+                            onclick="showView('surahs')"
+                            class="w-full sm:w-auto bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm sm:text-base px-8 py-3.5 rounded-2xl shadow-md transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-2"
+                        >
+                            <span>دەستپێکرن و هەلبژارتنا سورەتێ</span>
+                            <span>←</span>
+                        </button>
+                        <button
+                            onclick="triggerPWAInstall()"
+                            class="w-full sm:w-auto bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-sm px-5 py-3.5 rounded-2xl transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-2"
+                        >
+                            <span>📲</span>
+                            <span>دابەزاندن لسەر موبایلێ</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tajweed Color Legend Card -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-emerald-100 space-y-4">
+                <h3 class="text-base sm:text-lg font-bold text-emerald-900 flex items-center gap-2">
+                    <span>🎨</span>
+                    <span>ڕێنیشاندەرێ ڕەنگێن تەجویدێ د ناڤ ئایەتان دا</span>
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                    <div class="flex items-center gap-3 bg-red-50/70 border border-red-200 rounded-2xl p-3">
+                        <span class="w-4 h-4 rounded-full bg-[#dc2626] shrink-0 shadow-sm"></span>
+                        <div>
+                            <div class="font-bold text-red-700">ڕەنگێ سۆر: مەد (المد)</div>
+                            <div class="text-slate-600 text-[11px] sm:text-xs">حەرفێن نیشانا مەدێ (ـٓ) ل سەر هەی</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3">
+                        <span class="w-4 h-4 rounded-full bg-[#059669] shrink-0 shadow-sm"></span>
+                        <div>
+                            <div class="font-bold text-emerald-700">ڕەنگێ کەسک: غەننە (الغنة)</div>
+                            <div class="text-slate-600 text-[11px] sm:text-xs">نونا موشەددە (نّ) و میما موشەددە (مّ)</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 bg-blue-50/70 border border-blue-200 rounded-2xl p-3">
+                        <span class="w-4 h-4 rounded-full bg-[#2563eb] shrink-0 shadow-sm"></span>
+                        <div>
+                            <div class="font-bold text-blue-700">ڕەنگێ شین: قەلقەلە (القلقلة)</div>
+                            <div class="text-slate-600 text-[11px] sm:text-xs">پیتێن (ق، ط، ب، ج، د) دەمێ ب سکوون (ـْ) بن</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 bg-amber-50/70 border border-amber-200 rounded-2xl p-3">
+                        <span class="w-4 h-4 rounded-full bg-[#d97706] shrink-0 shadow-sm"></span>
+                        <div>
+                            <div class="font-bold text-amber-700">ڕەنگێ پرتەقالی: نونا ساکین و تەنوین</div>
+                            <div class="text-slate-600 text-[11px] sm:text-xs">نونا ب سکوون (نْ) و تەنوینێن (ـً ، ـٍ ، ـٌ)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Features Summary -->
+            <div class="grid grid-cols-3 gap-2.5 sm:gap-4 text-center">
+                <div class="bg-white rounded-2xl p-3.5 border border-emerald-100 shadow-sm">
+                    <div class="text-2xl mb-1">🔊</div>
+                    <div class="text-xs font-bold text-emerald-900">دەنگێ شێخ حوسەری</div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">ب لەزاتیا 1x, 0.75x, 0.5x</div>
+                </div>
+                <div class="bg-white rounded-2xl p-3.5 border border-emerald-100 shadow-sm">
+                    <div class="text-2xl mb-1">🎙️</div>
+                    <div class="text-xs font-bold text-emerald-900">تۆمارکرنا دەنگی</div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">خوەندنا خۆ بەراورد بکە</div>
+                </div>
+                <div class="bg-white rounded-2xl p-3.5 border border-emerald-100 shadow-sm">
+                    <div class="text-2xl mb-1">📝</div>
+                    <div class="text-xs font-bold text-emerald-900">ئەزموونا تەجویدێ</div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">پرسیارێن تەفاعولی</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. FULL 37 SURAH LIST VIEW (تسلسل: 78 to 114) -->
+        <section id="view-surahs" class="hidden view-fade space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-2xl p-4 shadow-sm border border-emerald-100">
+                <div>
+                    <h2 class="text-lg font-bold text-emerald-900">سورەتێن جوزئێ عەممە (٧٨ هەتا ١١٤)</h2>
+                    <p class="text-xs text-slate-500">هەمی ٣٧ سورەت ب ڕێزبەندییا قورئانێ (تسلسل)</p>
+                </div>
+                <input
+                    type="text"
+                    id="surah-search"
+                    oninput="renderSurahList(this.value)"
+                    placeholder="ل سورەتەکێ بگەڕە..."
+                    class="bg-emerald-50/70 border border-emerald-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 w-full sm:w-56"
+                >
+            </div>
+
+            <div id="surah-list-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- Populated dynamically with all 37 Surahs -->
+            </div>
+        </section>
+
+        <!-- 3. SURAH DETAIL / READER VIEW -->
+        <section id="view-reader" class="hidden view-fade space-y-5">
+            <!-- Top Nav & Speed Control -->
+            <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-white rounded-2xl p-3.5 shadow-sm border border-emerald-100">
+                <button
+                    onclick="showView('surahs')"
+                    class="flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-emerald-50 text-emerald-900 font-bold text-xs sm:text-sm px-4 py-2 rounded-xl transition-all cursor-pointer"
+                >
+                    <span>→</span>
+                    <span>زڤڕین بۆ لیستا سورەتان</span>
+                </button>
+
+                <div class="flex items-center justify-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded-xl p-1">
+                    <span class="text-[11px] font-bold text-emerald-900 px-1.5">لەزاتی:</span>
+                    <button onclick="setPlaybackSpeed(1)" id="speed-btn-1" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer bg-emerald-800 text-white shadow-sm">
+                        1x ئاسایی
+                    </button>
+                    <button onclick="setPlaybackSpeed(0.75)" id="speed-btn-0.75" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer text-emerald-800 hover:bg-emerald-100">
+                        0.75x هێدی
+                    </button>
+                    <button onclick="setPlaybackSpeed(0.5)" id="speed-btn-0.5" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer text-emerald-800 hover:bg-emerald-100">
+                        0.5x گەلەک هێدی
+                    </button>
+                </div>
+            </div>
+
+            <!-- Active Surah Header Banner -->
+            <div class="bg-gradient-to-l from-emerald-800 to-teal-800 text-white rounded-3xl p-5 shadow-md text-center relative overflow-hidden">
+                <div class="absolute inset-0 opacity-10 pointer-events-none flex items-center justify-between px-6 text-6xl font-quran">
+                    <span>۞</span>
+                    <span>۞</span>
+                </div>
+                <span id="reader-surah-num" class="inline-block bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-bold px-3 py-0.5 rounded-full mb-2">سورەتا ١١٢</span>
+                <h2 id="reader-surah-title" class="text-2xl sm:text-3xl font-quran font-bold text-amber-300 mb-1">سورة الإخلاص</h2>
+                <p id="reader-surah-meta" class="text-xs sm:text-sm text-emerald-100 mb-3">مەککیە • ٤ ئایەت</p>
+                <div class="text-xl sm:text-2xl font-quran text-white/95 border-t border-emerald-600/50 pt-3">
+                    بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+                </div>
+            </div>
+
+            <!-- Compact Tajweed Legend Bar -->
+            <div class="bg-white rounded-2xl px-3.5 py-2.5 shadow-sm border border-emerald-100 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] sm:text-xs font-semibold">
+                <span class="flex items-center gap-1.5 text-red-700"><span class="w-2.5 h-2.5 rounded-full bg-[#dc2626]"></span>مەد (المد)</span>
+                <span class="flex items-center gap-1.5 text-emerald-700"><span class="w-2.5 h-2.5 rounded-full bg-[#059669]"></span>غەننە (الغنة)</span>
+                <span class="flex items-center gap-1.5 text-blue-700"><span class="w-2.5 h-2.5 rounded-full bg-[#2563eb]"></span>قەلقەلە (القلقلة)</span>
+                <span class="flex items-center gap-1.5 text-amber-700"><span class="w-2.5 h-2.5 rounded-full bg-[#d97706]"></span>نون ساکین / تەنوین</span>
+            </div>
+
+            <!-- Loading State -->
+            <div id="reader-loading" class="hidden bg-white rounded-2xl p-10 text-center border border-emerald-100 space-y-3">
+                <div class="inline-block w-8 h-8 border-4 border-emerald-700 border-t-transparent rounded-full animate-spin"></div>
+                <p class="text-sm font-semibold text-emerald-900">ئایەت دهێنە بارکرن، کێمەکێ چاوەڕێبە...</p>
+            </div>
+
+            <!-- Ayahs Container -->
+            <div id="ayahs-container" class="space-y-4">
+                <!-- Dynamically populated -->
+            </div>
+
+            <!-- Interactive Tajweed Quiz Section -->
+            <section id="quiz-section" class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border-2 border-amber-200 space-y-4">
+                <!-- Dynamically populated -->
+            </section>
+        </section>
+
+    </main>
+
+    <!-- Minimal Clean Footer -->
+    <footer class="py-5 text-center border-t border-emerald-100 bg-white/80">
+        <p class="text-xs sm:text-sm font-semibold text-emerald-900 tracking-wide" dir="ltr">by: vin Ahmed abdulqdos</p>
+    </footer>
+
+    <!-- Install Guide Modal (for iOS Safari / browsers without native prompt) -->
+    <div id="install-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl border border-emerald-100 space-y-4 text-center">
+            <div class="text-4xl">📲</div>
+            <h3 class="text-lg font-bold text-emerald-900">دابەزاندنا «تجووید جزء عم» لسەر موبایلێ</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                بۆ دانانا ئەپێ ل سەر شاشا موبایلێ:<br>
+                ل سەر <strong>iPhone (Safari)</strong>: دوگما <strong>Share (📤)</strong> داگرە، پاشان <strong>Add to Home Screen</strong> هەلبژێرە.<br>
+                ل سەر <strong>Android (Chrome)</strong>: مێنۆیا <strong>⋮</strong> داگرە، پاشان <strong>Install App</strong> یان <strong>Add to Home Screen</strong> هەلبژێرە.
+            </p>
+            <button onclick="closeInstallModal()" class="w-full bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm py-3 rounded-xl cursor-pointer">
+                تێگەهشتم
+            </button>
+        </div>
+    </div>
+
+    <!-- Hidden Audio Element -->
+    <audio id="quran-audio" preload="none"></audio>
+
+    <script>
+        // --- 1. Inline PWA Manifest Setup ---
+        (function initManifest() {
+            const manifest = {
+                name: 'تجووید جزء عم',
+                short_name: 'تجووید جزء عم',
+                description: 'وێب ئەپێ فێربوونا تەجوید و خوەندنا هەمی سورەتێن جوزئێ عەممە',
+                start_url: '.',
+                display: 'standalone',
+                background_color: '#faf8f3',
+                theme_color: '#065f46',
+                lang: 'ku',
+                dir: 'rtl'
+            };
+            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+            const manifestUrl = URL.createObjectURL(blob);
+            document.getElementById('pwa-manifest-link').setAttribute('href', manifestUrl);
+        })();
+
+        // PWA Install Prompt Handling
+        let deferredPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            const btn = document.getElementById('install-pwa-btn');
+            if (btn) {
+                btn.classList.remove('hidden');
+                btn.classList.add('flex');
+            }
+        });
+
+        async function triggerPWAInstall() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                await deferredPrompt.userChoice;
+                deferredPrompt = null;
+                const btn = document.getElementById('install-pwa-btn');
+                if (btn) {
+                    btn.classList.add('hidden');
+                    btn.classList.remove('flex');
+                }
+            } else {
+                document.getElementById('install-modal').classList.remove('hidden');
+            }
+        }
+
+        function closeInstallModal() {
+            document.getElementById('install-modal').classList.add('hidden');
+        }
+
+        // --- 2. Complete 37 Surahs of Juz' Amma (Exact Order 78 to 114) ---
+        const JUZ_AMMA_SURAHS = [
+            { id: 78, name: 'سورة النبأ', ayahsCount: 40, type: 'مەککیە' },
+            { id: 79, name: 'سورة النازعات', ayahsCount: 46, type: 'مەککیە' },
+            { id: 80, name: 'سورة عبس', ayahsCount: 42, type: 'مەککیە' },
+            { id: 81, name: 'سورة التكوير', ayahsCount: 29, type: 'مەککیە' },
+            { id: 82, name: 'سورة الانفطار', ayahsCount: 19, type: 'مەککیە' },
+            { id: 83, name: 'سورة المطففين', ayahsCount: 36, type: 'مەککیە' },
+            { id: 84, name: 'سورة الانشقاق', ayahsCount: 25, type: 'مەککیە' },
+            { id: 85, name: 'سورة البروج', ayahsCount: 22, type: 'مەککیە' },
+            { id: 86, name: 'سورة الطارق', ayahsCount: 17, type: 'مەککیە' },
+            { id: 87, name: 'سورة الأعلى', ayahsCount: 19, type: 'مەککیە' },
+            { id: 88, name: 'سورة الغاشية', ayahsCount: 26, type: 'مەککیە' },
+            { id: 89, name: 'سورة الفجر', ayahsCount: 30, type: 'مەککیە' },
+            { id: 90, name: 'سورة البلد', ayahsCount: 20, type: 'مەککیە' },
+            { id: 91, name: 'سورة الشمس', ayahsCount: 15, type: 'مەککیە' },
+            { id: 92, name: 'سورة الليل', ayahsCount: 21, type: 'مەککیە' },
+            { id: 93, name: 'سورة الضحى', ayahsCount: 11, type: 'مەککیە' },
+            { id: 94, name: 'سورة الشرح', ayahsCount: 8, type: 'مەککیە' },
+            { id: 95, name: 'سورة التين', ayahsCount: 8, type: 'مەککیە' },
+            { id: 96, name: 'سورة العلق', ayahsCount: 19, type: 'مەککیە' },
+            { id: 97, name: 'سورة القدر', ayahsCount: 5, type: 'مەککیە' },
+            { id: 98, name: 'سورة البينة', ayahsCount: 8, type: 'مەدەنییە' },
+            { id: 99, name: 'سورة الزلزلة', ayahsCount: 8, type: 'مەدەنییە' },
+            { id: 100, name: 'سورة العاديات', ayahsCount: 11, type: 'مەککیە' },
+            { id: 101, name: 'سورة القارعة', ayahsCount: 11, type: 'مەککیە' },
+            { id: 102, name: 'سورة التكاثر', ayahsCount: 8, type: 'مەککیە' },
+            { id: 103, name: 'سورة العصر', ayahsCount: 3, type: 'مەککیە' },
+            { id: 104, name: 'سورة الهمزة', ayahsCount: 9, type: 'مەککیە' },
+            { id: 105, name: 'سورة الفيل', ayahsCount: 5, type: 'مەککیە' },
+            { id: 106, name: 'سورة قريش', ayahsCount: 4, type: 'مەککیە' },
+            { id: 107, name: 'سورة الماعون', ayahsCount: 7, type: 'مەککیە' },
+            { id: 108, name: 'سورة الكوثر', ayahsCount: 3, type: 'مەککیە' },
+            { id: 109, name: 'سورة الكافرون', ayahsCount: 6, type: 'مەککیە' },
+            { id: 110, name: 'سورة النصر', ayahsCount: 3, type: 'مەدەنییە' },
+            { id: 111, name: 'سورة المسد', ayahsCount: 5, type: 'مەککیە' },
+            { id: 112, name: 'سورة الإخلاص', ayahsCount: 4, type: 'مەککیە' },
+            { id: 113, name: 'سورة الفلق', ayahsCount: 5, type: 'مەککیە' },
+            { id: 114, name: 'سورة الناس', ayahsCount: 6, type: 'مەککیە' }
+        ];
+
+        // Embedded key Surahs for instant offline availability
+        const BUILTIN_AYAHS = {
+            108: [
+                'إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ',
+                'فَصَلِّ لِرَبِّكَ وَانْحَرْ',
+                'إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ'
+            ],
+            109: [
+                'قُلْ يَا أَيُّهَا الْكَافِرُونَ',
+                'لَا أَعْبُدُ مَا تَعْبُدُونَ',
+                'وَلَا أَنتُمْ عَابِدُونَ مَا أَعْبُدُ',
+                'وَلَا أَنَا عَابِدٌ مَّا عَبَدتُّمْ',
+                'وَلَا أَنتُمْ عَابِدُونَ مَا أَعْبُدُ',
+                'لَكُمْ دِينُكُمْ وَلِيَ دِينِ'
+            ],
+            110: [
+                'إِذَا جَاءَ نَصْرُ اللَّهِ وَالْفَتْحُ',
+                'وَرَأَيْتَ النَّاسَ يَدْخُلُونَ فِي دِينِ اللَّهِ أَفْوَاجًا',
+                'فَسَبِّحْ بِحَمْدِ رَبِّكَ وَاسْتَغْفِرْهُ ۚ إِنَّهُ كَانَ تَوَّابًا'
+            ],
+            111: [
+                'تَبَّتْ يَدَا أَبِي لَهَبٍ وَتَبَّ',
+                'مَا أَغْنَىٰ عَنْهُ مَالُهُ وَمَا كَسَبَ',
+                'سَيَصْلَىٰ نَارًا ذَاتَ لَهَبٍ',
+                'وَامْرَأَتُهُ حَمَّالَةَ الْحَطَبِ',
+                'فِي جِيدِهَا حَبْلٌ مِّن مَّسَدٍ'
+            ],
+            112: [
+                'قُلْ هُوَ اللَّهُ أَحَدٌ',
+                'اللَّهُ الصَّمَدُ',
+                'لَمْ يَلِدْ وَلَمْ يُولَدْ',
+                'وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ'
+            ],
+            113: [
+                'قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ',
+                'مِن شَرِّ مَا خَلَقَ',
+                'وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ',
+                'وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ',
+                'وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ'
+            ],
+            114: [
+                'قُلْ أَعُوذُ بِرَبِّ النَّاسِ',
+                'مَلِكِ النَّاسِ',
+                'إِلَٰهِ النَّاسِ',
+                'مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ',
+                'الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ',
+                'مِنَ الْجِنَّةِ وَالنَّاسِ'
+            ]
+        };
+
+        // Cached fetched ayahs
+        const ayahCache = { ...BUILTIN_AYAHS };
+
+        // Tajweed Quizzes (Specific for key Surahs + General Juz' Amma quiz fallback)
+        const QUIZZES = {
+            112: [
+                {
+                    question: 'د ئایەتا «قُلْ هُوَ اللَّهُ أَحَدٌ» دا، دەمێ ل سەر حەرفا (د) دڕاوەستین، چ حوکمەک دکەڤیتێ؟',
+                    options: ['قەلقەلە (القلقلة)', 'غەننە (الغنة)', 'مەدێ درێژ (المد)'],
+                    correct: 0,
+                    explanation: 'دروستە! حەرفا (د) ئێکە ژ پیتێن قەلقەلێ (ق ط ب ج د) و ڕەنگێ وێ د ئەپێ دا شینە.'
+                },
+                {
+                    question: 'د پەیڤا «يَكُن لَّهُ» دا، حوکمێ نونا ساکین (نْ) دگەل حەرفا (ل) چیە؟',
+                    options: ['ئیزهار', 'ئیدغام بێ غەننە', 'ئیقلاب'],
+                    correct: 1,
+                    explanation: 'ماشاء الله! پیتێن (ل، ر) حوکمێ ئیدغام بێ غەننە دکەن.'
+                }
+            ],
+            113: [
+                {
+                    question: 'د پەیڤا «النَّفَّاثَاتِ» دا، ل سەر نونا موشەددە (نّ) چ حوکمەک هەیە؟',
+                    options: ['غەننە ب دوو حەرەکان', 'قەلقەلە', 'ئیدغام بێ غەننە'],
+                    correct: 0,
+                    explanation: 'دەستخۆش! هەر دەمێ (نّ یان مّ) شەددە ل سەر بیت، غەننە واجبە و ب ڕەنگێ کەسک دیارکریە.'
+                },
+                {
+                    question: 'د پەیڤا «غَاسِقٍ إِذَا» دا، حوکمێ تەنوینێ چیە؟',
+                    options: ['ئیقلاب', 'ئیزهارێ حەلقی', 'ئیخفاء'],
+                    correct: 1,
+                    explanation: 'دروستە! چونکی پیتا هەمزە (إ) ل دویف تەنوینێ هاتیە.'
+                }
+            ],
+            114: [
+                {
+                    question: 'د سورة الناس دا، د پەیڤێن (النَّاسِ، الْخَنَّاسِ، الْجِنَّةِ) دا چ حوکمەک دووبارە دبیت؟',
+                    options: ['غەننەیا موشەددە', 'قەلقەلە', 'ئیزهار'],
+                    correct: 0,
+                    explanation: 'ئافەرین! نونا موشەددە (نّ) ب غەننەیا تەمام (دوو حەرەکان) دێتە خوەندن.'
+                },
+                {
+                    question: 'د ئایەتا «مِن شَرِّ الْوَسْوَاسِ» دا، حوکمێ (مِن شَرِّ) چیە؟',
+                    options: ['ئیخفاء حەقیقی', 'ئیدغام بێ غەننە', 'قەلقەلە'],
+                    correct: 0,
+                    explanation: 'ماشاء الله! پیتا (ش) ئێکە ژ پیتێن ئیخفائێ.'
+                }
+            ],
+            default: [
+                {
+                    question: 'پیتێن قەلقەلێ (القلقلة) کیژن کو د ئەپێ دا ب ڕەنگێ شین هاتینە دیارکرن؟',
+                    options: ['ق، ط، ب، ج، د', 'ن، م، ی، و', 'ا، و، ي'],
+                    correct: 0,
+                    explanation: 'دروستە! پیتێن قەلقەلێ د کۆما (قُطْبُ جَدٍّ) دا کۆم دبن.'
+                },
+                {
+                    question: 'دەمێ ل سەر حەرفا (نّ) یان (مّ) شەددە هەبیت، چ حوکمەک دکەڤیتێ (ڕەنگێ کەسک)؟',
+                    options: ['غەننەیا تەمام (دوو حەرەکان)', 'قەلقەلە', 'مەدێ لازم'],
+                    correct: 0,
+                    explanation: 'ئافەرین! نون و میما موشەددە ب غەننەیا تەمام (دوو حەرەکان) دهێنە خوەندن.'
+                }
+            ]
+        };
+
+        // --- 3. Tajweed Color-Coding Highlighter ---
+        function highlightTajweed(text) {
+            // Order matters: apply spans safely using HTML replacement patterns
+            let html = text;
+
+            // 1. Red: Madd (letter + optional combining marks + madda ٓ U+0653)
+            html = html.replace(/([\u0621-\u064A\u0670][\u064B-\u0652\u0670]*\u0653)/g, '<span class="tj-madd" title="مەد (المد)">$1</span>');
+
+            // 2. Green: Ghunnah (نّ or مّ -> letter + shadda U+0651 + optional vowel)
+            html = html.replace(/([نم]\u0651[\u064B-\u0650\u0670]*)/g, '<span class="tj-ghunnah" title="غەننە (الغنة)">$1</span>');
+
+            // 3. Blue: Qalqalah (ق ط ب ج د with sukun ْ U+0652)
+            html = html.replace(/([قطبجد]\u0652)/g, '<span class="tj-qalqalah" title="قەلقەلە (القلقلة)">$1</span>');
+
+            // 4. Orange: Nun Sakinah (نْ) or Tanween (letter + ً ٍ ٌ)
+            html = html.replace(/(ن\u0652)/g, '<span class="tj-tanween" title="نونا ساکین">$1</span>');
+            html = html.replace(/([\u0621-\u064A][\u064B\u064C\u064D])/g, '<span class="tj-tanween" title="تەنوین">$1</span>');
+
+            return html;
+        }
+
+        // --- 4. Application State ---
+        let currentSurahId = null;
+        let currentPlaybackSpeed = 1;
+        let activeAudioAyahKey = null;
+        let loopedAyahKeys = new Set();
+
+        let mediaRecorder = null;
+        let recordingChunks = [];
+        let activeRecordingAyahKey = null;
+        let activeMicStream = null;
+        let recordedAudioUrls = {};
+        let quizAnswers = {};
+
+        const audioElement = document.getElementById('quran-audio');
+
+        // --- 5. Navigation ---
+        function showView(viewName) {
+            stopAnyActiveMedia();
+            document.getElementById('view-home').classList.add('hidden');
+            document.getElementById('view-surahs').classList.add('hidden');
+            document.getElementById('view-reader').classList.add('hidden');
+
+            const target = document.getElementById(`view-${viewName}`);
+            target.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (viewName === 'surahs') {
+                renderSurahList(document.getElementById('surah-search').value || '');
+            }
+        }
+
+        function setPlaybackSpeed(speed) {
+            currentPlaybackSpeed = speed;
+            audioElement.playbackRate = speed;
+
+            document.querySelectorAll('.speed-btn').forEach(btn => {
+                btn.className = 'speed-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer text-emerald-800 hover:bg-emerald-100';
+            });
+            const activeBtn = document.getElementById(`speed-btn-${speed}`);
+            if (activeBtn) {
+                activeBtn.className = 'speed-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer bg-emerald-800 text-white shadow-sm';
+            }
+        }
+
+        // --- 6. Render 37 Surahs List ---
+        function renderSurahList(filterText = '') {
+            const grid = document.getElementById('surah-list-grid');
+            const query = filterText.trim();
+            const filtered = JUZ_AMMA_SURAHS.filter(s =>
+                !query || s.name.includes(query) || String(s.id).includes(query)
+            );
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-8 text-slate-500 text-sm">چ سورەت ب ڤی ناڤی نەهاتنە دیتن.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(surah => `
+                <button
+                    onclick="openSurah(${surah.id})"
+                    class="bg-white hover:bg-emerald-50/60 border border-emerald-100 hover:border-emerald-300 rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3 transition-all cursor-pointer text-right active:scale-[0.99]"
+                >
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-800 text-amber-300 font-bold text-sm flex items-center justify-center shrink-0 shadow-sm">
+                            ${surah.id}
+                        </div>
+                        <div>
+                            <div class="font-quran text-xl font-bold text-emerald-950 leading-snug">${surah.name}</div>
+                            <div class="text-[11px] text-slate-500">${surah.type} • ${surah.ayahsCount} ئایەت</div>
+                        </div>
+                    </div>
+                    <span class="text-emerald-700 font-bold text-sm">←</span>
+                </button>
+            `).join('');
+        }
+
+        // --- 7. Open & Load Surah (Built-in or api.alquran.cloud) ---
+        async function openSurah(surahId) {
+            const surah = JUZ_AMMA_SURAHS.find(s => s.id === surahId);
+            if (!surah) return;
+
+            currentSurahId = surahId;
+            showView('reader');
+
+            document.getElementById('reader-surah-num').textContent = `سورەتا ${surah.id}`;
+            document.getElementById('reader-surah-title').textContent = surah.name;
+            document.getElementById('reader-surah-meta').textContent = `${surah.type} • ${surah.ayahsCount} ئایەت`;
+
+            const container = document.getElementById('ayahs-container');
+            const loading = document.getElementById('reader-loading');
+            container.innerHTML = '';
+
+            let ayahsList = ayahCache[surahId];
+            if (!ayahsList) {
+                loading.classList.remove('hidden');
+                try {
+                    const res = await fetch(`https://api.alquran.cloud/v1/surah/${surahId}`);
+                    const data = await res.json();
+                    if (data && data.data && Array.isArray(data.data.ayahs)) {
+                        ayahsList = data.data.ayahs.map(a => a.text);
+                        ayahCache[surahId] = ayahsList;
+                    } else {
+                        throw new Error('Invalid API response');
+                    }
+                } catch (err) {
+                    console.error('Fetch error:', err);
+                    loading.classList.add('hidden');
+                    container.innerHTML = `
+                        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-6 text-center text-amber-900 text-sm space-y-2">
+                            <p class="font-bold">ببوورە، ئایەتێن ڤێ سورەتێ نەهاتنە بارکرن.</p>
+                            <p class="text-xs">تکایە دڵنیابە کو ئینتەرنێتا تە یا گرێدایە و دووبارە هەول بدە.</p>
+                            <button onclick="openSurah(${surahId})" class="mt-2 bg-amber-600 text-white px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">دووبارە هەول بدە</button>
+                        </div>
+                    `;
+                    return;
+                }
+                loading.classList.add('hidden');
+            }
+
+            const sPad = String(surahId).padStart(3, '0');
+            container.innerHTML = ayahsList.map((text, idx) => {
+                const ayahNum = idx + 1;
+                const aPad = String(ayahNum).padStart(3, '0');
+                const audioUrl = `https://everyayah.com/data/Husary_128kbps/${sPad}${aPad}.mp3`;
+                const key = `${surahId}-${ayahNum}`;
+                const isLooped = loopedAyahKeys.has(key);
+                const savedUrl = recordedAudioUrls[key];
+
+                return `
+                    <article id="card-${key}" class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-emerald-100/90 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                            <span class="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-0.5 rounded-full text-xs font-bold">
+                                <span class="text-amber-600">﴿${ayahNum}﴾</span> ئایەتا ${ayahNum}
+                            </span>
+                            <span class="text-[11px] text-slate-400">${surah.name}</span>
+                        </div>
+
+                        <!-- Color-Coded Tajweed Arabic Text -->
+                        <div class="quran-text text-2xl sm:text-4xl text-center text-slate-900 py-3 px-1 leading-relaxed select-none" dir="rtl">
+                            ${highlightTajweed(text)}
+                            <span class="text-amber-600 text-xl sm:text-2xl mx-1">﴿${ayahNum}﴾</span>
+                        </div>
+
+                        <!-- Controls -->
+                        <div class="flex flex-wrap items-center justify-center gap-2 pt-3 border-t border-slate-100">
+                            <button
+                                id="audio-btn-${key}"
+                                onclick="playAudio('${key}', '${audioUrl}')"
+                                class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-all cursor-pointer active:scale-95"
+                            >
+                                <span id="audio-icon-${key}">🔊</span>
+                                <span id="audio-label-${key}">گوهداریا دەنگێ شێخی</span>
+                            </button>
+
+                            <button
+                                id="loop-btn-${key}"
+                                onclick="toggleLoop('${key}')"
+                                class="flex items-center justify-center gap-1 px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition-all cursor-pointer active:scale-95 ${
+                                    isLooped
+                                        ? 'bg-emerald-100 border-emerald-500 text-emerald-900'
+                                        : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                                }"
+                            >
+                                <span>🔁</span>
+                                <span id="loop-label-${key}">${isLooped ? 'چالاکە' : 'دووبارە'}</span>
+                            </button>
+
+                            <button
+                                id="rec-btn-${key}"
+                                onclick="toggleRecording('${key}')"
+                                class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white border border-emerald-800 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm transition-all cursor-pointer active:scale-95"
+                            >
+                                <span id="rec-icon-${key}">🎙️</span>
+                                <span id="rec-label-${key}">دەنگێ خۆ تۆمار بکە</span>
+                            </button>
+                        </div>
+
+                        <div id="audio-error-${key}" class="hidden text-center text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2">
+                            ببوورە، دەنگێ شێخی نەهاتە لێدان. تکایە ئینتەرنێتا خۆ تاقی بکە.
+                        </div>
+
+                        <div id="rec-error-${key}" class="hidden text-center text-xs text-red-800 bg-red-50 border border-red-200 rounded-lg p-2"></div>
+
+                        <!-- Student Voice Playback Box -->
+                        <div id="playback-box-${key}" class="${savedUrl ? '' : 'hidden'} bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-emerald-900">🎧 دەنگێ تە یێ تۆمارکری</span>
+                                <button onclick="deleteRecording('${key}')" class="text-[11px] text-red-600 hover:bg-red-50 px-2 py-0.5 rounded-lg cursor-pointer">ژێبرن ✕</button>
+                            </div>
+                            <audio id="student-audio-${key}" controls src="${savedUrl || ''}" class="w-full h-9"></audio>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            renderQuiz(surah);
+        }
+
+        // --- 8. Quiz Renderer ---
+        function renderQuiz(surah) {
+            const quizSection = document.getElementById('quiz-section');
+            const questions = QUIZZES[surah.id] || QUIZZES.default;
+
+            let answeredCount = 0;
+            let correctCount = 0;
+            questions.forEach((q, qIdx) => {
+                const ansKey = `${surah.id}-${qIdx}`;
+                if (quizAnswers[ansKey] !== undefined) {
+                    answeredCount++;
+                    if (quizAnswers[ansKey] === q.correct) correctCount++;
+                }
+            });
+
+            const questionsHtml = questions.map((q, qIdx) => {
+                const ansKey = `${surah.id}-${qIdx}`;
+                const selectedIdx = quizAnswers[ansKey];
+                const isAnswered = selectedIdx !== undefined;
+                const isCorrect = isAnswered && selectedIdx === q.correct;
+
+                const optionsHtml = q.options.map((opt, oIdx) => {
+                    let cls = 'bg-slate-50 border-slate-200 text-slate-800 hover:bg-emerald-50 hover:border-emerald-300';
+                    let badge = '';
+                    if (isAnswered) {
+                        if (oIdx === q.correct) {
+                            cls = 'bg-emerald-100 border-emerald-500 text-emerald-900 font-bold';
+                            badge = '✓ ';
+                        } else if (oIdx === selectedIdx) {
+                            cls = 'bg-red-100 border-red-400 text-red-900 font-bold';
+                            badge = '✕ ';
+                        } else {
+                            cls = 'bg-slate-50 border-slate-100 text-slate-400 opacity-75';
+                        }
+                    }
+                    return `
+                        <button
+                            onclick="answerQuiz(${surah.id}, ${qIdx}, ${oIdx})"
+                            class="w-full text-right px-3.5 py-2.5 rounded-xl border-2 text-xs sm:text-sm transition-all cursor-pointer ${cls}"
+                            ${isAnswered ? 'disabled' : ''}
+                        >${badge}${opt}</button>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="bg-amber-50/40 rounded-xl p-4 border border-amber-200/70 space-y-2.5">
+                        <p class="font-bold text-sm text-slate-900 leading-relaxed"><span class="text-amber-600 ml-1">${qIdx + 1}.</span> ${q.question}</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">${optionsHtml}</div>
+                        ${isAnswered ? `
+                            <div class="rounded-lg p-2.5 text-xs ${isCorrect ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-red-50 border border-red-200 text-red-900'}">
+                                ${isCorrect ? '🎉 ' : '⚠️ '}<strong>${isCorrect ? 'ئافەرین!' : 'شیکار:'}</strong> ${q.explanation}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            quizSection.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-100 pb-3">
+                    <h3 class="text-base sm:text-lg font-bold text-emerald-900">📝 ئەزموونا تەجویدێ - ${surah.name}</h3>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-emerald-800 text-amber-300 text-xs font-bold px-3 py-1 rounded-full">نمرە: ${correctCount} / ${questions.length}</span>
+                        ${answeredCount > 0 ? `<button onclick="resetQuiz(${surah.id})" class="text-xs bg-slate-100 hover:bg-emerald-50 px-2.5 py-1 rounded-full cursor-pointer">↺ دووبارە</button>` : ''}
+                    </div>
+                </div>
+                <div class="space-y-3">${questionsHtml}</div>
+            `;
+        }
+
+        function answerQuiz(surahId, qIdx, optionIdx) {
+            const ansKey = `${surahId}-${qIdx}`;
+            if (quizAnswers[ansKey] !== undefined) return;
+            quizAnswers[ansKey] = optionIdx;
+            const surah = JUZ_AMMA_SURAHS.find(s => s.id === surahId);
+            if (surah) renderQuiz(surah);
+        }
+
+        function resetQuiz(surahId) {
+            const questions = QUIZZES[surahId] || QUIZZES.default;
+            questions.forEach((_, qIdx) => delete quizAnswers[`${surahId}-${qIdx}`]);
+            const surah = JUZ_AMMA_SURAHS.find(s => s.id === surahId);
+            if (surah) renderQuiz(surah);
+        }
+
+        // --- 9. Audio Playback & Loop ---
+        function setAudioButtonState(key, state) {
+            const icon = document.getElementById(`audio-icon-${key}`);
+            const label = document.getElementById(`audio-label-${key}`);
+            if (!icon || !label) return;
+
+            if (state === 'loading') {
+                icon.innerHTML = '<span class="inline-block w-3.5 h-3.5 border-2 border-amber-700 border-t-transparent rounded-full animate-spin"></span>';
+                label.textContent = 'چاوەڕێبە...';
+            } else if (state === 'playing') {
+                icon.textContent = '⏸️';
+                label.textContent = 'ڕاگرتنا دەنگی';
+            } else {
+                icon.textContent = '🔊';
+                label.textContent = 'گوهداریا دەنگێ شێخی';
+            }
+        }
+
+        function toggleLoop(key) {
+            const btn = document.getElementById(`loop-btn-${key}`);
+            const label = document.getElementById(`loop-label-${key}`);
+            if (loopedAyahKeys.has(key)) {
+                loopedAyahKeys.delete(key);
+                if (activeAudioAyahKey === key) audioElement.loop = false;
+                if (btn) btn.className = 'flex items-center justify-center gap-1 px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition-all cursor-pointer active:scale-95 bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100';
+                if (label) label.textContent = 'دووبارە';
+            } else {
+                loopedAyahKeys.add(key);
+                if (activeAudioAyahKey === key) audioElement.loop = true;
+                if (btn) btn.className = 'flex items-center justify-center gap-1 px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition-all cursor-pointer active:scale-95 bg-emerald-100 border-emerald-500 text-emerald-900';
+                if (label) label.textContent = 'چالاکە';
+            }
+        }
+
+        function stopAnyActiveMedia() {
+            audioElement.pause();
+            audioElement.currentTime = 0;
+            audioElement.loop = false;
+            if (activeAudioAyahKey) {
+                setAudioButtonState(activeAudioAyahKey, 'idle');
+                activeAudioAyahKey = null;
+            }
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+            }
+        }
+
+        function playAudio(key, audioUrl) {
+            const errorBox = document.getElementById(`audio-error-${key}`);
+            if (errorBox) errorBox.classList.add('hidden');
+
+            if (activeAudioAyahKey === key && !audioElement.paused) {
+                audioElement.pause();
+                setAudioButtonState(key, 'idle');
+                activeAudioAyahKey = null;
+                return;
+            }
+
+            if (activeAudioAyahKey) setAudioButtonState(activeAudioAyahKey, 'idle');
+            if (activeRecordingAyahKey) stopAnyActiveMedia();
+
+            activeAudioAyahKey = key;
+            audioElement.src = audioUrl;
+            audioElement.playbackRate = currentPlaybackSpeed;
+            audioElement.loop = loopedAyahKeys.has(key);
+            setAudioButtonState(key, 'loading');
+
+            audioElement.play().then(() => {
+                if (activeAudioAyahKey === key) {
+                    audioElement.playbackRate = currentPlaybackSpeed;
+                    setAudioButtonState(key, 'playing');
+                }
+            }).catch(() => {
+                if (errorBox) errorBox.classList.remove('hidden');
+                setAudioButtonState(key, 'idle');
+                activeAudioAyahKey = null;
+            });
+        }
+
+        audioElement.onplaying = () => {
+            if (activeAudioAyahKey) {
+                audioElement.playbackRate = currentPlaybackSpeed;
+                setAudioButtonState(activeAudioAyahKey, 'playing');
+            }
+        };
+        audioElement.onwaiting = () => {
+            if (activeAudioAyahKey) setAudioButtonState(activeAudioAyahKey, 'loading');
+        };
+        audioElement.onended = () => {
+            if (activeAudioAyahKey && !audioElement.loop) {
+                setAudioButtonState(activeAudioAyahKey, 'idle');
+                activeAudioAyahKey = null;
+            }
+        };
+        audioElement.onerror = () => {
+            if (activeAudioAyahKey) {
+                const errorBox = document.getElementById(`audio-error-${activeAudioAyahKey}`);
+                if (errorBox) errorBox.classList.remove('hidden');
+                setAudioButtonState(activeAudioAyahKey, 'idle');
+                activeAudioAyahKey = null;
+            }
+        };
+
+        // --- 10. Built-in Voice Recorder (MediaRecorder API) ---
+        function setRecButtonUI(key, isRecording) {
+            const btn = document.getElementById(`rec-btn-${key}`);
+            const icon = document.getElementById(`rec-icon-${key}`);
+            const label = document.getElementById(`rec-label-${key}`);
+            if (!btn || !icon || !label) return;
+
+            if (isRecording) {
+                btn.classList.add('recording-active');
+                icon.textContent = '⏹️';
+                label.textContent = 'ڕاگرتنا تۆمارکرنێ';
+            } else {
+                btn.classList.remove('recording-active');
+                icon.textContent = '🎙️';
+                label.textContent = 'دەنگێ خۆ تۆمار بکە';
+            }
+        }
+
+        async function toggleRecording(key) {
+            const errBox = document.getElementById(`rec-error-${key}`);
+            if (errBox) errBox.classList.add('hidden');
+
+            if (activeRecordingAyahKey === key && mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+                return;
+            }
+
+            stopAnyActiveMedia();
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                if (errBox) {
+                    errBox.textContent = 'ببوورە، وێبگەرێ تە پشتگیرییا تۆمارکرنا دەنگی ناکەت.';
+                    errBox.classList.remove('hidden');
+                }
+                return;
+            }
+
+            try {
+                activeMicStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                recordingChunks = [];
+                mediaRecorder = new MediaRecorder(activeMicStream);
+                activeRecordingAyahKey = key;
+                setRecButtonUI(key, true);
+
+                mediaRecorder.ondataavailable = (e) => {
+                    if (e.data && e.data.size > 0) recordingChunks.push(e.data);
+                };
+
+                mediaRecorder.onstop = () => {
+                    const mimeType = mediaRecorder.mimeType || 'audio/webm';
+                    const blob = new Blob(recordingChunks, { type: mimeType });
+                    if (recordedAudioUrls[key]) URL.revokeObjectURL(recordedAudioUrls[key]);
+                    const audioUrl = URL.createObjectURL(blob);
+                    recordedAudioUrls[key] = audioUrl;
+
+                    const playbackBox = document.getElementById(`playback-box-${key}`);
+                    const studentAudio = document.getElementById(`student-audio-${key}`);
+                    if (studentAudio) studentAudio.src = audioUrl;
+                    if (playbackBox) playbackBox.classList.remove('hidden');
+
+                    setRecButtonUI(key, false);
+                    activeRecordingAyahKey = null;
+
+                    if (activeMicStream) {
+                        activeMicStream.getTracks().forEach(t => t.stop());
+                        activeMicStream = null;
+                    }
+                };
+
+                mediaRecorder.start();
+            } catch (err) {
+                if (errBox) {
+                    errBox.textContent = 'مۆڵەتا مایکرۆفۆنێ نەهاتیە دان! تکایە د وێبگەری دا مۆڵەتێ بدە مایکرۆفۆنێ.';
+                    errBox.classList.remove('hidden');
+                }
+                setRecButtonUI(key, false);
+                activeRecordingAyahKey = null;
+            }
+        }
+
+        function deleteRecording(key) {
+            if (recordedAudioUrls[key]) {
+                URL.revokeObjectURL(recordedAudioUrls[key]);
+                delete recordedAudioUrls[key];
+            }
+            const playbackBox = document.getElementById(`playback-box-${key}`);
+            const studentAudio = document.getElementById(`student-audio-${key}`);
+            if (studentAudio) {
+                studentAudio.pause();
+                studentAudio.src = '';
+            }
+            if (playbackBox) playbackBox.classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
